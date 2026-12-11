@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hrisit Roy — Resume</title>
+<style>
+  @page { size: A4; margin: 11mm 13mm; }
+  :root { --body: 9.1pt; --lead: 1.26; }
+  * { box-sizing: border-box; }
+  html { background: #e9e9e9; }
+  body {
+    font-family: "Charter", "Bitstream Charter", "Charis SIL", Georgia, "Times New Roman", serif;
+    font-size: var(--body); line-height: var(--lead); color: #000; margin: 0;
+  }
+  .page { width: 210mm; min-height: 297mm; padding: 11mm 13mm; margin: 16px auto; background: #fff; }
+
+  .name { text-align: center; font-size: 19pt; font-variant: small-caps; letter-spacing: .6pt; margin: 0 0 3pt; }
+  .contact { text-align: center; font-size: 8.5pt; margin-bottom: 7pt; }
+  .contact span { margin: 0 5pt; white-space: nowrap; }
+  .contact a { color: #000; text-decoration: none; }
+
+  h2 { font-size: 9.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: .3pt;
+       margin: 7pt 0 2pt; padding-bottom: 1pt; border-bottom: .8pt solid #000; }
+  p.summary { margin: 3pt 0 0; text-align: justify; }
+
+  .entry { margin-top: 4.5pt; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; }
+  .row .left { flex: 1 1 auto; }
+  .row .right { flex: 0 0 auto; text-align: right; }
+  .title { font-weight: bold; }
+  .title a { color: #000; text-decoration: none; }
+  .subtitle { font-style: italic; font-size: 8.7pt; }
+  .date { font-size: 8.7pt; }
+  .place { font-style: italic; font-size: 8.7pt; }
+
+  ul { margin: 1.5pt 0 0; padding-left: 12pt; }
+  li { margin-bottom: .8pt; text-align: justify; }
+  .tech { font-style: italic; font-size: 8.5pt; margin-top: 1.5pt; }
+
+  .skillrow { display: flex; gap: 8pt; margin-bottom: 1.4pt; }
+  .skilllabel { flex: 0 0 28%; font-weight: bold; }
+  .skillval { flex: 1 1 auto; }
+  .skillval a { color: #000; text-decoration: underline; text-decoration-thickness: .4pt; text-underline-offset: 1.5pt; }
+
+  @media print { html { background: #fff; } .page { margin: 0; padding: 0; width: auto; min-height: 0; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="name">Hrisit Roy</div>
+  <div class="contact">
+    <span>+91-9474126007</span>
+    <span>hrisitroy4@gmail.com</span>
+    <span><a href="https://www.linkedin.com/in/hrisit-roy-93aa56413/">LinkedIn</a></span>
+    <span><a href="https://github.com/24f2006988">GitHub</a></span>
+    <span><a href="https://leetcode.com/u/xalphanos/">LeetCode</a></span>
+    <span>Puducherry, India</span>
+  </div>
+
+  <h2>Professional Summary</h2>
+  <p class="summary">
+    Computer Science undergraduate with hands-on experience building
+    <b>REST APIs</b> in <b>FastAPI</b> and <b>Flask</b>, designing relational schemas in PostgreSQL and SQLite,
+    and shipping <b>end-to-end ML pipelines</b> with Scikit-learn and PyTorch. Comfortable across
+    <b>real-time object detection and tracking</b> with TensorRT deployment, <b>retrieval and RAG systems</b>, and <b>ETL and feature engineering</b>,
+    with a habit of reporting evaluation metrics and failure modes honestly rather than headline accuracy alone.
+    Seeking data science and ML engineering internship roles.
+  </p>
+
+  <h2>Achievements</h2>
+  <ul>
+    <li><b>1st Place, PromptWars &times; The Prompt Arena</b> (Pondicherry University, Oct 2026) &mdash; 8-hour Build With AI hackathon; won with <b>Shark Tank Simulator</b> (below).</li>
+    <li><b>Rank 154</b> (team) out of <b>90,000+ participants</b>, <b>Amazon ML Challenge 2026</b> &mdash; 72-hour national ML hackathon on an Amazon dataset.</li>
+    <li><b>Cleared Round 1, Smart India Hackathon (SIH)</b> &mdash; national hackathon; the project continues solo as <b>DetecSight</b> (below).</li>
+  </ul>
+
+  <h2>Projects</h2>
+
+  <div class="entry">
+    <div class="row">
+      <div class="left"><span class="title"><a href="https://github.com/24f2006988/Detecsight">DetecSight &mdash; Real-Time Person Detection for Drone &amp; Helmet Cameras</a></span> &nbsp;|&nbsp; <span class="subtitle">SIH project, continued solo</span></div>
+      <div class="right date">2026 &ndash; Present</div>
+    </div>
+    <ul>
+      <li><b>Built</b> a detection and tracking service on <b>YOLO26</b> trained over VisDrone, WiderPerson, AerialPerson and SARD, exported to <b>TensorRT FP16</b> (<b>~10.5 ms/frame</b>, laptop GPU) and served via <b>FastAPI</b> REST, <b>WebSocket</b> and <b>WebRTC</b> with per-feed trackers; personnel <b>mAP50 0.706</b>, recall reported by target size (<b>0.940</b> &gt;96 px, <b>0.187</b> &lt;16 px).</li>
+      <li><b>Traced</b> 54,658 phantom vehicle boxes to an FPV <b>HUD overlay</b>, not a data gap, and wrote a filter dropping screen-fixed boxes while <b>camera-motion compensation</b> shows the scene moving: <b>&minus;87.7%</b> phantoms, control clip unchanged.</li>
+      <li><b>Gated</b> checkpoint promotion on a regression script, not headline mAP, which retired a drone-specialised model and rejected <b>INT8</b> (&minus;4 pt mAP50 for 2.7 ms); thresholds set on <b>F2</b>; <b>22 property tests</b> in <b>GitHub Actions CI</b>; <b>Docker</b> image.</li>
+    </ul>
+    <div class="tech"><b>Technologies / Skills Used:</b> Python, PyTorch, YOLO26, TensorRT, OpenCV, FastAPI, WebRTC (aiortc), pytest, GitHub Actions, Docker</div>
+  </div>
+
+  <div class="entry">
+    <div class="row">
+      <div class="left"><span class="title"><a href="https://github.com/24f2006988/shark-tank-simulator">Shark Tank Simulator &mdash; AI Investor Panel for Pitch Practice</a></span> &nbsp;|&nbsp; <span class="subtitle">PromptWars 2026, 1st Place</span></div>
+      <div class="right date">Oct 2026</div>
+    </div>
+    <ul>
+      <li><b>Built</b> a multi-turn pitch simulator with <b>four AI investors</b> who follow up on vague answers, walk out, make negotiable offers and rewrite the pitch in a debrief; <b>deployed live on Cloud Run</b> in 8 hours.</li>
+      <li><b>Kept game rules in code, not the model:</b> one <b>Gemini (Vertex AI)</b> call per turn returns <b>Zod-validated JSON</b>; a model fallback chain ends in scripted content, so no session dead-ends (~3 s/turn live).</li>
+      <li><b>Hardened</b> with prompt-injection defences, rate limiting and keyless IAM auth; <b>201 tests</b> at <b>96% coverage</b> gated in CI.</li>
+    </ul>
+    <div class="tech"><b>Technologies / Skills Used:</b> Next.js 16, React 19, TypeScript, Tailwind CSS, Zod, Gemini on Vertex AI, Cloud Run, Secret Manager, Vitest, GitHub Actions, Docker</div>
+  </div>
+
+  <div class="entry">
+    <div class="row">
+      <div class="left"><span class="title"><a href="https://github.com/24f2006988/sumigaki">Sumigaki &mdash; Open-Source Math &amp; Code Notebook with On-Demand AI</a></span> &nbsp;|&nbsp; <span class="subtitle">Self Project, open source</span></div>
+      <div class="right date">2026</div>
+    </div>
+    <ul>
+      <li><b>Built</b> a browser notebook with LaTeX math, sandboxed <b>Python (Pyodide)</b> blocks, graphing and stylus sketching, where the AI answers inline only when asked; notes stay <b>plain Markdown</b> (Obsidian-compatible).</li>
+      <li><b>Wrote a lossless Markdown layer</b> (one-paragraph edit &rarr; one-paragraph diff) with atomic saves, and <b>one SSE streaming interface over four AI providers</b>, including local models.</li>
+    </ul>
+    <div class="tech"><b>Technologies / Skills Used:</b> TypeScript, Node.js, Vite, CodeMirror 6, MathLive, Pyodide, Server-Sent Events, Docker, GitHub Actions</div>
+  </div>
+
+  <div class="entry">
+    <div class="row">
+      <div class="left"><span class="title"><a href="https://github.com/24f2006988/fjordproof">FjordProof &mdash; Evidence-Backed Company Research Agent</a></span> &nbsp;|&nbsp; <span class="subtitle">Signalpost challenge &middot; Python, crawling, pytest</span></div>
+      <div class="right date">Oct 2026</div>
+    </div>
+    <ul>
+      <li><b>Extended</b> a Norwegian company-profiling agent with website discovery that publishes a site <b>only on hard proof of the exact entity</b> (org. number or registered address on its own pages); no paid API, <b>USD 0/run</b>, <b>106 tests</b>.</li>
+    </ul>
+  </div>
+
+  <h2>Skills</h2>
+  <div class="skillrow"><div class="skilllabel">Programming Languages :</div><div class="skillval">Python, TypeScript, C++, Java, JavaScript, SQL, HTML, CSS</div></div>
+  <div class="skillrow"><div class="skilllabel">Backend &amp; APIs :</div><div class="skillval">FastAPI, Flask, Next.js, Node.js, Zod, Pydantic, Uvicorn, REST API design, WebSocket &amp; WebRTC streaming, async programming, session auth &amp; RBAC</div></div>
+  <div class="skillrow"><div class="skilllabel">Machine Learning :</div><div class="skillval">Scikit-learn, preprocessing pipelines, cross-validation, Logistic &amp; Linear Regression, Random Forest, Gradient Boosting, Isolation Forest, K-Means, PCA; evaluation via F1, ROC-AUC, confusion matrix, MAE, MSE, R²</div></div>
+  <div class="skillrow"><div class="skilllabel">Retrieval &amp; LLM Systems :</div><div class="skillval">RAG pipelines, dense embeddings, BM25, hybrid score fusion, FAISS, chunking strategies, structured LLM output (Gemini, Vertex AI), prompt-injection defence, prompt evaluation, Ollama, sentence-transformers; retrieval metrics including hit@k and MRR</div></div>
+  <div class="skillrow"><div class="skilllabel">Deep Learning :</div><div class="skillval">PyTorch, TorchVision, CNNs, custom Dataset &amp; DataLoader, Ultralytics YOLO training &amp; fine-tuning, TensorRT FP16 export, OpenCV, mAP / size-stratified recall evaluation</div></div>
+  <div class="skillrow"><div class="skilllabel">Data &amp; Databases :</div><div class="skillval">PostgreSQL, SQLite, SQLAlchemy, Pandas, NumPy, CSV ETL, data cleaning, feature engineering</div></div>
+  <div class="skillrow"><div class="skilllabel">Tools &amp; Testing :</div><div class="skillval">Git, GitHub, Jupyter, Linux shell, FastAPI TestClient, Requests, HTTPX, BeautifulSoup, argparse, pytest, GitHub Actions CI, Ruff, Docker, GCP, Power BI, Hugging Face Spaces; Matplotlib, Chart.js, Jinja2, Bootstrap 5, Tailwind CSS</div></div>
+
+  <h2>Education</h2>
+
+  <div class="entry">
+    <div class="row">
+      <div class="left"><span class="title">Indian Institute of Technology Madras</span> &nbsp;|&nbsp; <span class="place">Online Degree Programme</span></div>
+      <div class="right date">2024 – Present</div>
+    </div>
+    <div class="row">
+      <div class="left subtitle">BS in Data Science and Applications — Diploma Level</div>
+      <div class="right date">CGPA : 8.25 / 10</div>
+    </div>
+  </div>
+
+  <div class="entry">
+    <div class="row">
+      <div class="left"><span class="title">Pondicherry University</span> &nbsp;|&nbsp; <span class="place">Puducherry, India</span></div>
+      <div class="right date">2024 – 2028</div>
+    </div>
+    <div class="row">
+      <div class="left subtitle">B.Tech in Computer Science &amp; Engineering</div>
+      <div class="right date">CGPA : 8.33 / 10</div>
+    </div>
+  </div>
+
+  <h2>Certifications</h2>
+  <div class="skillrow"><div class="skilllabel">IBM &middot; Coursera :</div><div class="skillval"><b><a href="https://coursera.org/share/7452333decb22f359557335d4036ea99">IBM AI Engineering Professional Certificate</a></b> (13 courses, 2026) &mdash; Machine Learning with Python; Deep Learning with Keras, TensorFlow &amp; PyTorch; Generative AI &amp; LLMs: transformers, fine-tuning, RAG &amp; LangChain; AI Capstone Project</div></div>
+  <div class="skillrow"><div class="skilllabel">IIT Madras :</div><div class="skillval">Mathematical Foundations of Machine Learning; Deploying ML Apps with GCP; Interactive Dashboards with Power BI; Git &amp; GitHub Hands-on</div></div>
+  <div class="skillrow"><div class="skilllabel">Coursera &middot; Kaggle :</div><div class="skillval">Introduction to Data Analytics; Introduction to Software Engineering; Kaggle Intro to Machine Learning; Pandas</div></div>
+
+</div>
+</body>
+</html>

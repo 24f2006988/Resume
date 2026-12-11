@@ -2,167 +2,619 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Hrisit Roy — Resume</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hrisit Roy — ML Engineer</title>
+<meta name="description" content="Hrisit Roy — CS undergraduate building real-time detection, retrieval and ML systems. Pondicherry University · IIT Madras.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@700;900&family=Shippori+Mincho+B1:wght@800&family=JetBrains+Mono:wght@400;500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
 <style>
-  @page { size: A4; margin: 11mm 13mm; }
-  :root { --body: 9.1pt; --lead: 1.26; }
-  * { box-sizing: border-box; }
-  html { background: #e9e9e9; }
-  body {
-    font-family: "Charter", "Bitstream Charter", "Charis SIL", Georgia, "Times New Roman", serif;
-    font-size: var(--body); line-height: var(--lead); color: #000; margin: 0;
+  :root {
+    --bg: #050505;
+    --panel: #0b0a09;
+    --orange: #ff7a1a;
+    --orange-dim: #8a3d08;
+    --red: #e3242b;
+    --green: #39ff7a;
+    --green-dim: #127a36;
+    --purple: #7d4cdb;
+    --cream: #f2ead8;
+    --grey: #7a756c;
+    --line: rgba(255, 122, 26, .35);
+    --serif: "Shippori Mincho B1", "Noto Serif JP", "Times New Roman", serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --cond: "Oswald", "Arial Narrow", sans-serif;
   }
-  .page { width: 210mm; min-height: 297mm; padding: 11mm 13mm; margin: 16px auto; background: #fff; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--cream);
+    font-family: var(--mono); font-size: 14px; line-height: 1.6;
+    overflow-x: hidden;
+  }
+  a { color: inherit; }
+  ::selection { background: var(--orange); color: #000; }
 
-  .name { text-align: center; font-size: 19pt; font-variant: small-caps; letter-spacing: .6pt; margin: 0 0 3pt; }
-  .contact { text-align: center; font-size: 8.5pt; margin-bottom: 7pt; }
-  .contact span { margin: 0 5pt; white-space: nowrap; }
-  .contact a { color: #000; text-decoration: none; }
+  /* ---------- global overlays ---------- */
+  .scanlines, .vignette { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  .scanlines {
+    background: repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+  }
+  .vignette { background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.75) 100%); }
+  .hexbg {
+    position: fixed; inset: 0; z-index: -1; opacity: .09;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 1 L55 17 L55 48 L28 64 L1 48 L1 17 Z M28 64 L28 97 M1 48 L-27 64 M55 48 L83 64' fill='none' stroke='%23ff7a1a' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 56px 97px;
+    mask-image: radial-gradient(ellipse at 70% 20%, #000 0%, transparent 70%);
+  }
 
-  h2 { font-size: 9.5pt; font-weight: bold; text-transform: uppercase; letter-spacing: .3pt;
-       margin: 7pt 0 2pt; padding-bottom: 1pt; border-bottom: .8pt solid #000; }
-  p.summary { margin: 3pt 0 0; text-align: justify; }
+  /* ---------- boot screen ---------- */
+  #boot {
+    position: fixed; inset: 0; z-index: 100; background: #000;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    font-family: var(--mono); color: var(--orange); transition: opacity .5s ease, visibility .5s;
+  }
+  #boot.done { opacity: 0; visibility: hidden; }
+  #boot .log { width: min(560px, 88vw); font-size: 12px; min-height: 9em; white-space: pre-wrap; }
+  #boot .log .ok { color: var(--green); }
+  #boot .big {
+    font-family: var(--serif); font-weight: 800; color: var(--red);
+    font-size: clamp(36px, 8vw, 84px); letter-spacing: .02em; transform: scaleX(.82);
+    margin-top: 18px; opacity: 0; animation: flash .9s steps(2) 1.5s forwards;
+  }
+  #boot .skip { position: absolute; bottom: 20px; font-size: 11px; color: var(--grey); }
+  @keyframes flash { 0%{opacity:0} 20%{opacity:1} 40%{opacity:.2} 60%{opacity:1} 100%{opacity:1} }
 
-  .entry { margin-top: 4.5pt; }
-  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; }
-  .row .left { flex: 1 1 auto; }
-  .row .right { flex: 0 0 auto; text-align: right; }
-  .title { font-weight: bold; }
-  .title a { color: #000; text-decoration: none; }
-  .subtitle { font-style: italic; font-size: 8.7pt; }
-  .date { font-size: 8.7pt; }
-  .place { font-style: italic; font-size: 8.7pt; }
+  /* ---------- top HUD bar ---------- */
+  header.hud {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: stretch; justify-content: space-between;
+    background: rgba(5,5,5,.88); backdrop-filter: blur(4px);
+    border-bottom: 1px solid var(--line); font-size: 11px; letter-spacing: .12em;
+  }
+  .hud .id { display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-right: 1px solid var(--line); }
+  .hud .id b { color: var(--orange); font-family: var(--cond); font-size: 15px; letter-spacing: .18em; }
+  .hud .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; box-shadow: 0 0 8px var(--green); animation: blink 1.4s infinite; }
+  .hud nav { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .hud nav a {
+    text-decoration: none; padding: 10px 14px; color: var(--grey);
+    border-right: 1px solid rgba(255,122,26,.15); white-space: nowrap; transition: .15s;
+  }
+  .hud nav a span { color: var(--orange-dim); margin-right: 6px; }
+  .hud nav a:hover { color: #000; background: var(--orange); }
+  .hud nav a:hover span { color: #000; }
+  .hud .clock { padding: 10px 18px; color: var(--green); border-left: 1px solid var(--line); white-space: nowrap; }
+  @keyframes blink { 50% { opacity: .2; } }
 
-  ul { margin: 1.5pt 0 0; padding-left: 12pt; }
-  li { margin-bottom: .8pt; text-align: justify; }
-  .tech { font-style: italic; font-size: 8.5pt; margin-top: 1.5pt; }
+  main { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 90px 0 40px; position: relative; }
 
-  .skillrow { display: flex; gap: 8pt; margin-bottom: 1.4pt; }
-  .skilllabel { flex: 0 0 28%; font-weight: bold; }
-  .skillval { flex: 1 1 auto; }
-  .skillval a { color: #000; text-decoration: underline; text-decoration-thickness: .4pt; text-underline-offset: 1.5pt; }
+  /* ---------- reusable bits ---------- */
+  .stripe {
+    height: 14px;
+    background: repeating-linear-gradient(-45deg, var(--orange) 0 14px, #000 14px 28px);
+  }
+  .stripe.red { background: repeating-linear-gradient(-45deg, var(--red) 0 14px, #000 14px 28px); }
+  .label { font-size: 11px; letter-spacing: .25em; color: var(--orange); text-transform: uppercase; }
+  .jp { font-family: "Noto Serif JP", serif; font-weight: 700; }
+  .sec-head { display: grid; grid-template-columns: auto 1fr; gap: 0 22px; align-items: end; margin-bottom: 36px; }
+  .sec-head .num {
+    grid-row: span 2; font-family: var(--cond); font-weight: 700; font-size: 88px; line-height: .8;
+    color: transparent; -webkit-text-stroke: 1px var(--orange);
+  }
+  .sec-head h2 {
+    margin: 0; font-family: var(--serif); font-weight: 800; font-size: clamp(34px, 5vw, 58px);
+    line-height: 1; letter-spacing: .01em; transform-origin: left; transform: scaleX(.86);
+    color: var(--cream);
+  }
+  .sec-head .sub { display: flex; gap: 14px; align-items: center; border-top: 1px solid var(--line); padding-top: 6px; margin-top: 8px; }
+  .sec-head .sub .jp { color: var(--red); font-size: 14px; }
+  .panel {
+    background: linear-gradient(180deg, rgba(255,122,26,.05), transparent 40%), var(--panel);
+    border: 1px solid var(--line); position: relative;
+    clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 22px 100%, 0 calc(100% - 22px));
+  }
+  .panel::before { /* corner tick */
+    content: ""; position: absolute; top: 0; right: 0; width: 31px; height: 1px; background: var(--orange);
+    transform-origin: right; transform: rotate(45deg) translate(-2px, 0); top: 11px; right: -4px;
+  }
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
 
-  @media print { html { background: #fff; } .page { margin: 0; padding: 0; width: auto; min-height: 0; } }
+  /* ---------- hero ---------- */
+  .hero { min-height: calc(100vh - 42px); display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: center; padding-top: 50px; }
+  .hero .warn {
+    display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--red); color: var(--red);
+    padding: 4px 12px; font-size: 11px; letter-spacing: .3em; margin-bottom: 26px; animation: blink 2.2s infinite;
+  }
+  .hero h1 {
+    margin: 0; font-family: var(--serif); font-weight: 800; line-height: .86;
+    font-size: clamp(64px, 11vw, 150px); transform-origin: left; transform: scaleX(.8);
+    letter-spacing: -.01em; text-shadow: 0 0 40px rgba(255,122,26,.15);
+  }
+  .hero h1 .l2 { color: var(--orange); display: block; }
+  .hero .kata { font-size: clamp(18px, 2.4vw, 26px); color: var(--red); letter-spacing: .3em; margin: 14px 0 26px; }
+  .hero .role { font-family: var(--cond); font-size: 18px; letter-spacing: .2em; text-transform: uppercase; color: var(--cream); border-left: 4px solid var(--orange); padding-left: 14px; }
+  .hero p.summary { color: #cfc6b4; max-width: 620px; margin: 24px 0 30px; }
+  .hero p.summary b { color: var(--orange); font-weight: 500; }
+  .btns { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    font-family: var(--cond); text-transform: uppercase; letter-spacing: .2em; font-size: 14px; text-decoration: none;
+    padding: 12px 22px; border: 1px solid var(--orange); color: var(--orange); position: relative; transition: .15s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  }
+  .btn:hover, .btn.fill { background: var(--orange); color: #000; }
+  .btn.fill:hover { background: var(--red); border-color: var(--red); color: #fff; }
+
+  .status { padding: 22px 24px 26px; font-size: 12px; }
+  .status h3 { margin: 0 0 14px; font-family: var(--cond); font-weight: 500; letter-spacing: .25em; color: var(--orange); font-size: 13px; display: flex; justify-content: space-between; }
+  .status h3 em { font-style: normal; color: var(--green); }
+  .status dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 7px 18px; }
+  .status dt { color: var(--grey); letter-spacing: .12em; }
+  .status dd { margin: 0; color: var(--cream); text-align: right; }
+  .status dd.g { color: var(--green); }
+  .wave { margin-top: 18px; height: 60px; border-top: 1px solid rgba(255,122,26,.2); border-bottom: 1px solid rgba(255,122,26,.2); position: relative; overflow: hidden; }
+  .wave svg { position: absolute; inset: 0; width: 200%; height: 100%; animation: slide 4s linear infinite; }
+  .wave .cap { position: absolute; top: 3px; left: 4px; font-size: 9px; color: var(--grey); letter-spacing: .2em; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+
+  /* ---------- battle record (achievements) ---------- */
+  .records { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .record { padding: 0 0 22px; }
+  .record .tag { display: flex; justify-content: space-between; padding: 8px 16px; font-size: 11px; letter-spacing: .2em; color: #000; background: var(--orange); }
+  .record.win .tag { background: var(--red); color: #fff; }
+  .record .big { font-family: var(--cond); font-weight: 700; font-size: 54px; line-height: 1; padding: 20px 18px 4px; color: var(--cream); }
+  .record .big small { font-size: 16px; color: var(--orange); letter-spacing: .1em; margin-left: 6px; }
+  .record h4 { margin: 6px 18px 8px; font-family: var(--serif); font-weight: 800; font-size: 21px; line-height: 1.15; }
+  .record p { margin: 0 18px; color: #b5ad9c; font-size: 12.5px; }
+
+  /* ---------- episodes (projects) ---------- */
+  .episode { display: grid; grid-template-columns: 340px 1fr; margin-bottom: 26px; }
+  .episode .card {
+    background: #000; border-right: 1px solid var(--line); padding: 28px 26px; display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 300px;
+  }
+  .episode .ep { font-family: var(--serif); font-weight: 800; font-size: 20px; color: var(--cream); letter-spacing: .04em; }
+  .episode .ep b { font-size: 46px; display: block; line-height: 1; margin-top: 4px; transform-origin: left; transform: scaleX(.82); }
+  .episode .card .t { font-family: var(--serif); font-weight: 800; font-size: 40px; line-height: .95; transform-origin: left; transform: scaleX(.8); margin: 18px 0 10px; }
+  .episode .card .t a { text-decoration: none; }
+  .episode .card .t a:hover { color: var(--orange); }
+  .episode .card .jp { color: var(--red); font-size: 13px; letter-spacing: .2em; }
+  .episode .card .meta { font-size: 11px; color: var(--grey); letter-spacing: .14em; margin-top: 16px; }
+  .episode .card .meta .flag { color: var(--green); }
+  .episode .body { padding: 26px 30px 24px; }
+  .episode .tagline { font-family: var(--cond); font-size: 18px; letter-spacing: .06em; color: var(--orange); margin: 0 0 14px; text-transform: uppercase; }
+  .episode ul { margin: 0 0 18px; padding: 0; list-style: none; }
+  .episode li { position: relative; padding-left: 22px; margin-bottom: 9px; color: #d3cab8; font-size: 13px; }
+  .episode li::before { content: "▶"; position: absolute; left: 0; color: var(--orange); font-size: 9px; top: 4px; }
+  .episode li b { color: var(--cream); font-weight: 500; }
+  .readouts { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+  .readout { border: 1px solid var(--green-dim); padding: 6px 12px; min-width: 110px; }
+  .readout .v { font-family: var(--cond); font-size: 22px; color: var(--green); line-height: 1.1; text-shadow: 0 0 10px rgba(57,255,122,.35); }
+  .readout .k { font-size: 9.5px; color: var(--grey); letter-spacing: .16em; text-transform: uppercase; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 10.5px; letter-spacing: .08em; border: 1px solid rgba(242,234,216,.18); padding: 2px 8px; color: #a9a190; }
+
+  /* ---------- MAGI ---------- */
+  .magi { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; margin-bottom: 34px; position: relative; }
+  .magi .unit { padding: 22px 22px 20px; border: 1px solid var(--line); margin: -0.5px; background: var(--panel); position: relative; }
+  .magi .unit .n { font-family: var(--cond); font-weight: 700; font-size: 22px; letter-spacing: .14em; }
+  .magi .unit .n small { font-size: 12px; color: var(--grey); margin-left: 6px; letter-spacing: .2em; }
+  .magi .unit .v {
+    position: absolute; top: 18px; right: 18px; font-family: "Noto Serif JP", serif; font-weight: 900; font-size: 20px;
+    color: #000; background: var(--green); padding: 2px 10px; box-shadow: 0 0 18px rgba(57,255,122,.4);
+  }
+  .magi .unit ul { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .magi .unit li { font-size: 12px; padding: 3px 9px; background: rgba(255,122,26,.08); border-left: 2px solid var(--orange); color: #ddd3bf; }
+  .magi-verdict { text-align: center; font-size: 11px; letter-spacing: .3em; color: var(--green); margin: -18px 0 34px; }
+  .modules { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .module { padding: 18px 22px 20px; }
+  .module h4 { margin: 0 0 10px; font-family: var(--cond); font-weight: 500; letter-spacing: .2em; color: var(--orange); font-size: 14px; text-transform: uppercase; display: flex; justify-content: space-between; }
+  .module h4 span { color: var(--grey); font-size: 11px; }
+  .module p { margin: 0; color: #c9c0ae; font-size: 12.5px; }
+
+  /* ---------- training (education) ---------- */
+  .edu { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 26px; }
+  .edu .panel { padding: 22px 24px; }
+  .edu .yr { font-size: 11px; letter-spacing: .2em; color: var(--grey); }
+  .edu h4 { font-family: var(--serif); font-weight: 800; font-size: 26px; margin: 6px 0 4px; line-height: 1.1; }
+  .edu .deg { color: #cfc6b4; font-size: 13px; }
+  .gauge { margin-top: 16px; }
+  .gauge .bar { height: 10px; border: 1px solid var(--orange-dim); position: relative; background: repeating-linear-gradient(90deg, transparent 0 9px, rgba(255,122,26,.15) 9px 10px); }
+  .gauge .bar i { position: absolute; inset: 0 auto 0 0; background: var(--orange); width: 0; transition: width 1.4s cubic-bezier(.2,.8,.2,1); }
+  .gauge .lab { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .14em; margin-top: 6px; color: var(--grey); }
+  .gauge .lab b { color: var(--orange); font-family: var(--cond); font-size: 18px; letter-spacing: .05em; }
+  .certs { padding: 8px 0; }
+  .cert { display: grid; grid-template-columns: 170px 1fr; gap: 18px; padding: 14px 24px; border-bottom: 1px dashed rgba(255,122,26,.2); font-size: 13px; }
+  .cert:last-child { border-bottom: 0; }
+  .cert .who { color: var(--orange); letter-spacing: .14em; font-size: 11px; padding-top: 2px; }
+  .cert a { color: var(--cream); text-decoration-color: var(--orange); text-underline-offset: 3px; }
+  .cert .d { color: #b5ad9c; }
+
+  /* ---------- contact ---------- */
+  .contact { text-align: center; padding-bottom: 80px; }
+  .contact .call {
+    font-family: var(--serif); font-weight: 800; font-size: clamp(44px, 8vw, 104px); line-height: .9; margin: 10px 0 8px;
+    transform: scaleX(.82);
+  }
+  .contact .call span { color: var(--red); }
+  .contact .jp { color: var(--orange); letter-spacing: .4em; }
+  .contact .lines { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 38px 0 0; }
+  .contact .lines a {
+    text-decoration: none; border: 1px solid var(--line); padding: 14px 22px; min-width: 190px; text-align: left; transition: .15s; background: var(--panel);
+  }
+  .contact .lines a small { display: block; font-size: 10px; color: var(--grey); letter-spacing: .25em; }
+  .contact .lines a span { font-family: var(--cond); font-size: 17px; letter-spacing: .08em; }
+  .contact .lines a:hover { border-color: var(--orange); background: var(--orange); color: #000; }
+  .contact .lines a:hover small { color: #000; }
+
+  footer { border-top: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 16px 24px; font-size: 10.5px; letter-spacing: .2em; color: var(--grey); }
+  footer b { color: var(--orange); font-weight: 400; }
+
+  /* glitch hover for big serif titles */
+  .glitch:hover { animation: glitch .35s steps(2) 1; }
+  @keyframes glitch {
+    0% { text-shadow: 2px 0 var(--red), -2px 0 var(--green); }
+    50% { text-shadow: -3px 0 var(--red), 3px 0 var(--purple); }
+    100% { text-shadow: none; }
+  }
+
+  @media (max-width: 920px) {
+    .hero { grid-template-columns: 1fr; min-height: auto; padding-top: 40px; }
+    .records, .magi, .modules, .edu { grid-template-columns: 1fr; }
+    .episode { grid-template-columns: 1fr; }
+    .episode .card { min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
+    .cert { grid-template-columns: 1fr; gap: 4px; }
+    .hud .clock, .hud .id span { display: none; }
+    .sec-head .num { font-size: 60px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .reveal { opacity: 1; transform: none; }
+    #boot { display: none; }
+  }
 </style>
 </head>
 <body>
-<div class="page">
 
-  <div class="name">Hrisit Roy</div>
-  <div class="contact">
-    <span>+91-9474126007</span>
-    <span>hrisitroy4@gmail.com</span>
-    <span><a href="https://www.linkedin.com/in/hrisit-roy-93aa56413/">LinkedIn</a></span>
-    <span><a href="https://github.com/24f2006988">GitHub</a></span>
-    <span><a href="https://leetcode.com/u/xalphanos/">LeetCode</a></span>
-    <span>Puducherry, India</span>
-  </div>
-
-  <h2>Professional Summary</h2>
-  <p class="summary">
-    Computer Science undergraduate with hands-on experience building
-    <b>REST APIs</b> in <b>FastAPI</b> and <b>Flask</b>, designing relational schemas in PostgreSQL and SQLite,
-    and shipping <b>end-to-end ML pipelines</b> with Scikit-learn and PyTorch. Comfortable across
-    <b>real-time object detection and tracking</b> with TensorRT deployment, <b>retrieval and RAG systems</b>, and <b>ETL and feature engineering</b>,
-    with a habit of reporting evaluation metrics and failure modes honestly rather than headline accuracy alone.
-    Seeking data science and ML engineering internship roles.
-  </p>
-
-  <h2>Achievements</h2>
-  <ul>
-    <li><b>1st Place, PromptWars &times; The Prompt Arena</b> (Pondicherry University, Oct 2026) &mdash; 8-hour Build With AI hackathon; won with <b>Shark Tank Simulator</b> (below).</li>
-    <li><b>Rank 154</b> (team) out of <b>90,000+ participants</b>, <b>Amazon ML Challenge 2026</b> &mdash; 72-hour national ML hackathon on an Amazon dataset.</li>
-    <li><b>Cleared Round 1, Smart India Hackathon (SIH)</b> &mdash; national hackathon; the project continues solo as <b>DetecSight</b> (below).</li>
-  </ul>
-
-  <h2>Projects</h2>
-
-  <div class="entry">
-    <div class="row">
-      <div class="left"><span class="title"><a href="https://github.com/24f2006988/Detecsight">DetecSight &mdash; Real-Time Person Detection for Drone &amp; Helmet Cameras</a></span> &nbsp;|&nbsp; <span class="subtitle">SIH project, continued solo</span></div>
-      <div class="right date">2026 &ndash; Present</div>
-    </div>
-    <ul>
-      <li><b>Built</b> a detection and tracking service on <b>YOLO26</b> trained over VisDrone, WiderPerson, AerialPerson and SARD, exported to <b>TensorRT FP16</b> (<b>~10.5 ms/frame</b>, laptop GPU) and served via <b>FastAPI</b> REST, <b>WebSocket</b> and <b>WebRTC</b> with per-feed trackers; personnel <b>mAP50 0.706</b>, recall reported by target size (<b>0.940</b> &gt;96 px, <b>0.187</b> &lt;16 px).</li>
-      <li><b>Traced</b> 54,658 phantom vehicle boxes to an FPV <b>HUD overlay</b>, not a data gap, and wrote a filter dropping screen-fixed boxes while <b>camera-motion compensation</b> shows the scene moving: <b>&minus;87.7%</b> phantoms, control clip unchanged.</li>
-      <li><b>Gated</b> checkpoint promotion on a regression script, not headline mAP, which retired a drone-specialised model and rejected <b>INT8</b> (&minus;4 pt mAP50 for 2.7 ms); thresholds set on <b>F2</b>; <b>22 property tests</b> in <b>GitHub Actions CI</b>; <b>Docker</b> image.</li>
-    </ul>
-    <div class="tech"><b>Technologies / Skills Used:</b> Python, PyTorch, YOLO26, TensorRT, OpenCV, FastAPI, WebRTC (aiortc), pytest, GitHub Actions, Docker</div>
-  </div>
-
-  <div class="entry">
-    <div class="row">
-      <div class="left"><span class="title"><a href="https://github.com/24f2006988/shark-tank-simulator">Shark Tank Simulator &mdash; AI Investor Panel for Pitch Practice</a></span> &nbsp;|&nbsp; <span class="subtitle">PromptWars 2026, 1st Place</span></div>
-      <div class="right date">Oct 2026</div>
-    </div>
-    <ul>
-      <li><b>Built</b> a multi-turn pitch simulator with <b>four AI investors</b> who follow up on vague answers, walk out, make negotiable offers and rewrite the pitch in a debrief; <b>deployed live on Cloud Run</b> in 8 hours.</li>
-      <li><b>Kept game rules in code, not the model:</b> one <b>Gemini (Vertex AI)</b> call per turn returns <b>Zod-validated JSON</b>; a model fallback chain ends in scripted content, so no session dead-ends (~3 s/turn live).</li>
-      <li><b>Hardened</b> with prompt-injection defences, rate limiting and keyless IAM auth; <b>201 tests</b> at <b>96% coverage</b> gated in CI.</li>
-    </ul>
-    <div class="tech"><b>Technologies / Skills Used:</b> Next.js 16, React 19, TypeScript, Tailwind CSS, Zod, Gemini on Vertex AI, Cloud Run, Secret Manager, Vitest, GitHub Actions, Docker</div>
-  </div>
-
-  <div class="entry">
-    <div class="row">
-      <div class="left"><span class="title"><a href="https://github.com/24f2006988/sumigaki">Sumigaki &mdash; Open-Source Math &amp; Code Notebook with On-Demand AI</a></span> &nbsp;|&nbsp; <span class="subtitle">Self Project, open source</span></div>
-      <div class="right date">2026</div>
-    </div>
-    <ul>
-      <li><b>Built</b> a browser notebook with LaTeX math, sandboxed <b>Python (Pyodide)</b> blocks, graphing and stylus sketching, where the AI answers inline only when asked; notes stay <b>plain Markdown</b> (Obsidian-compatible).</li>
-      <li><b>Wrote a lossless Markdown layer</b> (one-paragraph edit &rarr; one-paragraph diff) with atomic saves, and <b>one SSE streaming interface over four AI providers</b>, including local models.</li>
-    </ul>
-    <div class="tech"><b>Technologies / Skills Used:</b> TypeScript, Node.js, Vite, CodeMirror 6, MathLive, Pyodide, Server-Sent Events, Docker, GitHub Actions</div>
-  </div>
-
-  <div class="entry">
-    <div class="row">
-      <div class="left"><span class="title"><a href="https://github.com/24f2006988/fjordproof">FjordProof &mdash; Evidence-Backed Company Research Agent</a></span> &nbsp;|&nbsp; <span class="subtitle">Signalpost challenge &middot; Python, crawling, pytest</span></div>
-      <div class="right date">Oct 2026</div>
-    </div>
-    <ul>
-      <li><b>Extended</b> a Norwegian company-profiling agent with website discovery that publishes a site <b>only on hard proof of the exact entity</b> (org. number or registered address on its own pages); no paid API, <b>USD 0/run</b>, <b>106 tests</b>.</li>
-    </ul>
-  </div>
-
-  <h2>Skills</h2>
-  <div class="skillrow"><div class="skilllabel">Programming Languages :</div><div class="skillval">Python, TypeScript, C++, Java, JavaScript, SQL, HTML, CSS</div></div>
-  <div class="skillrow"><div class="skilllabel">Backend &amp; APIs :</div><div class="skillval">FastAPI, Flask, Next.js, Node.js, Zod, Pydantic, Uvicorn, REST API design, WebSocket &amp; WebRTC streaming, async programming, session auth &amp; RBAC</div></div>
-  <div class="skillrow"><div class="skilllabel">Machine Learning :</div><div class="skillval">Scikit-learn, preprocessing pipelines, cross-validation, Logistic &amp; Linear Regression, Random Forest, Gradient Boosting, Isolation Forest, K-Means, PCA; evaluation via F1, ROC-AUC, confusion matrix, MAE, MSE, R²</div></div>
-  <div class="skillrow"><div class="skilllabel">Retrieval &amp; LLM Systems :</div><div class="skillval">RAG pipelines, dense embeddings, BM25, hybrid score fusion, FAISS, chunking strategies, structured LLM output (Gemini, Vertex AI), prompt-injection defence, prompt evaluation, Ollama, sentence-transformers; retrieval metrics including hit@k and MRR</div></div>
-  <div class="skillrow"><div class="skilllabel">Deep Learning :</div><div class="skillval">PyTorch, TorchVision, CNNs, custom Dataset &amp; DataLoader, Ultralytics YOLO training &amp; fine-tuning, TensorRT FP16 export, OpenCV, mAP / size-stratified recall evaluation</div></div>
-  <div class="skillrow"><div class="skilllabel">Data &amp; Databases :</div><div class="skillval">PostgreSQL, SQLite, SQLAlchemy, Pandas, NumPy, CSV ETL, data cleaning, feature engineering</div></div>
-  <div class="skillrow"><div class="skilllabel">Tools &amp; Testing :</div><div class="skillval">Git, GitHub, Jupyter, Linux shell, FastAPI TestClient, Requests, HTTPX, BeautifulSoup, argparse, pytest, GitHub Actions CI, Ruff, Docker, GCP, Power BI, Hugging Face Spaces; Matplotlib, Chart.js, Jinja2, Bootstrap 5, Tailwind CSS</div></div>
-
-  <h2>Education</h2>
-
-  <div class="entry">
-    <div class="row">
-      <div class="left"><span class="title">Indian Institute of Technology Madras</span> &nbsp;|&nbsp; <span class="place">Online Degree Programme</span></div>
-      <div class="right date">2024 – Present</div>
-    </div>
-    <div class="row">
-      <div class="left subtitle">BS in Data Science and Applications — Diploma Level</div>
-      <div class="right date">CGPA : 8.25 / 10</div>
-    </div>
-  </div>
-
-  <div class="entry">
-    <div class="row">
-      <div class="left"><span class="title">Pondicherry University</span> &nbsp;|&nbsp; <span class="place">Puducherry, India</span></div>
-      <div class="right date">2024 – 2028</div>
-    </div>
-    <div class="row">
-      <div class="left subtitle">B.Tech in Computer Science &amp; Engineering</div>
-      <div class="right date">CGPA : 8.33 / 10</div>
-    </div>
-  </div>
-
-  <h2>Certifications</h2>
-  <div class="skillrow"><div class="skilllabel">IBM &middot; Coursera :</div><div class="skillval"><b><a href="https://coursera.org/share/7452333decb22f359557335d4036ea99">IBM AI Engineering Professional Certificate</a></b> (13 courses, 2026) &mdash; Machine Learning with Python; Deep Learning with Keras, TensorFlow &amp; PyTorch; Generative AI &amp; LLMs: transformers, fine-tuning, RAG &amp; LangChain; AI Capstone Project</div></div>
-  <div class="skillrow"><div class="skilllabel">IIT Madras :</div><div class="skillval">Mathematical Foundations of Machine Learning; Deploying ML Apps with GCP; Interactive Dashboards with Power BI; Git &amp; GitHub Hands-on</div></div>
-  <div class="skillrow"><div class="skilllabel">Coursera &middot; Kaggle :</div><div class="skillval">Introduction to Data Analytics; Introduction to Software Engineering; Kaggle Intro to Machine Learning; Pandas</div></div>
-
+<div id="boot" aria-hidden="true">
+  <div class="log" id="bootlog"></div>
+  <div class="big">SYSTEM ONLINE</div>
+  <div class="skip">[ CLICK OR PRESS ANY KEY TO SKIP ]</div>
 </div>
+
+<div class="hexbg"></div>
+<div class="scanlines"></div>
+<div class="vignette"></div>
+
+<header class="hud">
+  <div class="id"><i class="dot"></i><b>H.ROY</b><span style="color:var(--grey)">PILOT / XALPHANOS</span></div>
+  <nav>
+    <a href="#record"><span>01</span>RECORD</a>
+    <a href="#episodes"><span>02</span>EPISODES</a>
+    <a href="#magi"><span>03</span>SYSTEMS</a>
+    <a href="#training"><span>04</span>TRAINING</a>
+    <a href="#contact"><span>05</span>CONTACT</a>
+  </nav>
+  <div class="clock" id="clock">IST --:--:--</div>
+</header>
+
+<main>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="top">
+    <div>
+      <div class="warn">■ OPEN TO INTERNSHIPS ■ ML / DATA SCIENCE</div>
+      <h1 class="glitch">HRISIT<span class="l2">ROY</span></h1>
+      <div class="kata jp">リシット・ロイ</div>
+      <div class="role">Machine Learning Engineer — Computer Vision · Retrieval · Backend</div>
+      <p class="summary">
+        CS undergraduate at <b>Pondicherry University</b> and <b>IIT Madras</b>, building
+        <b>real-time detection &amp; tracking</b> with TensorRT, <b>retrieval and RAG systems</b>,
+        and <b>REST APIs</b> in FastAPI and Flask. I report evaluation metrics and failure modes honestly
+        &mdash; recall by target size, regressions, phantoms &mdash; rather than headline accuracy alone.
+      </p>
+      <div class="btns">
+        <a class="btn fill" href="#episodes">View Episodes ▶</a>
+        <a class="btn" href="resume.html">Resume File</a>
+        <a class="btn" href="https://github.com/24f2006988">GitHub</a>
+      </div>
+    </div>
+
+    <aside class="panel status reveal">
+      <h3>PILOT STATUS <em>● ACTIVE</em></h3>
+      <dl>
+        <dt>DESIGNATION</dt><dd>HRISIT ROY</dd>
+        <dt>CALLSIGN</dt><dd>XALPHANOS</dd>
+        <dt>BASE</dt><dd>PUDUCHERRY, IN</dd>
+        <dt>UNIT</dt><dd>B.TECH CSE · 2024–28</dd>
+        <dt>ATTACHED</dt><dd>BS DATA SCI · IITM</dd>
+        <dt>LAST SORTIE</dt><dd>PROMPTWARS · 1ST</dd>
+        <dt>SEEKING</dt><dd class="g">ML / DS INTERNSHIP</dd>
+      </dl>
+      <div class="wave">
+        <span class="cap">SYNC WAVEFORM</span>
+        <svg viewBox="0 0 400 60" preserveAspectRatio="none">
+          <path d="M0 30 Q10 8 20 30 T40 30 T60 30 Q70 50 80 30 T100 30 Q105 4 110 30 T130 30 T150 30 Q160 52 170 30 T200 30 Q210 8 220 30 T240 30 T260 30 Q270 50 280 30 T300 30 Q305 4 310 30 T330 30 T350 30 Q360 52 370 30 T400 30" fill="none" stroke="#39ff7a" stroke-width="1.5"/>
+          <path d="M0 30 Q25 46 50 30 T100 30 T150 30 T200 30 Q225 46 250 30 T300 30 T350 30 T400 30" fill="none" stroke="#ff7a1a" stroke-width="1" opacity=".7"/>
+        </svg>
+      </div>
+    </aside>
+  </section>
+
+  <div class="stripe"></div>
+
+  <!-- ================= ACHIEVEMENTS ================= -->
+  <section id="record">
+    <div class="sec-head reveal">
+      <div class="num">01</div>
+      <h2 class="glitch">BATTLE RECORD</h2>
+      <div class="sub"><span class="label">Achievements</span><span class="jp">戦闘記録</span></div>
+    </div>
+    <div class="records">
+      <article class="panel record win reveal">
+        <div class="tag"><span>TARGET DEFEATED</span><span>OCT 2026</span></div>
+        <div class="big">1ST<small>PLACE</small></div>
+        <h4>PromptWars × The Prompt Arena</h4>
+        <p>8-hour Build With AI hackathon at Pondicherry University. Won with <b>Shark Tank Simulator</b>, deployed live on Cloud Run.</p>
+      </article>
+      <article class="panel record reveal">
+        <div class="tag"><span>NATIONAL</span><span>72 HRS</span></div>
+        <div class="big">#154<small>/ 90,000+</small></div>
+        <h4>Amazon ML Challenge 2026</h4>
+        <p>Team rank in a 72-hour national machine-learning hackathon on an Amazon dataset.</p>
+      </article>
+      <article class="panel record reveal">
+        <div class="tag"><span>ROUND 1 CLEARED</span><span>SIH</span></div>
+        <div class="big">R1<small>CLEARED</small></div>
+        <h4>Smart India Hackathon</h4>
+        <p>National hackathon. The project continues solo as <b>DetecSight</b>, real-time person detection for drones.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section id="episodes">
+    <div class="sec-head reveal">
+      <div class="num">02</div>
+      <h2 class="glitch">EPISODES</h2>
+      <div class="sub"><span class="label">Projects</span><span class="jp">作戦記録</span></div>
+    </div>
+
+    <article class="panel episode reveal">
+      <div class="card">
+        <div>
+          <div class="ep">EPISODE:<b>01</b></div>
+          <div class="t glitch"><a href="https://github.com/24f2006988/Detecsight">DETEC&shy;SIGHT</a></div>
+          <div class="jp">見えない人を探せ</div>
+        </div>
+        <div class="meta">SIH PROJECT · CONTINUED SOLO<br><span class="flag">● IN PROGRESS</span> · 2026 – PRESENT</div>
+      </div>
+      <div class="body">
+        <p class="tagline">Real-time person detection for drone &amp; helmet cameras</p>
+        <div class="readouts">
+          <div class="readout"><div class="v">~10.5 ms</div><div class="k">per frame · TRT FP16</div></div>
+          <div class="readout"><div class="v">0.706</div><div class="k">personnel mAP50</div></div>
+          <div class="readout"><div class="v">−87.7%</div><div class="k">phantom boxes</div></div>
+          <div class="readout"><div class="v">22</div><div class="k">property tests</div></div>
+        </div>
+        <ul>
+          <li><b>Built</b> a detection and tracking service on YOLO26, trained over VisDrone, WiderPerson, AerialPerson and SARD, exported to TensorRT FP16 and served over FastAPI REST, WebSocket and WebRTC with per-feed trackers. Recall reported by target size: 0.940 above 96 px, 0.187 below 16 px.</li>
+          <li><b>Traced</b> 54,658 phantom vehicle boxes to an FPV HUD overlay rather than a data gap, then wrote a filter that drops screen-fixed boxes while camera-motion compensation shows the scene moving. The control clip was unchanged.</li>
+          <li><b>Gated</b> checkpoint promotion on a regression script instead of headline mAP. That retired a drone-specialised model and rejected INT8 (−4 pt mAP50 for 2.7 ms). Thresholds are set on F2; CI on GitHub Actions; shipped as a Docker image.</li>
+        </ul>
+        <div class="chips"><span class="chip">Python</span><span class="chip">PyTorch</span><span class="chip">YOLO26</span><span class="chip">TensorRT</span><span class="chip">OpenCV</span><span class="chip">FastAPI</span><span class="chip">WebRTC (aiortc)</span><span class="chip">pytest</span><span class="chip">GitHub Actions</span><span class="chip">Docker</span></div>
+      </div>
+    </article>
+
+    <article class="panel episode reveal">
+      <div class="card">
+        <div>
+          <div class="ep">EPISODE:<b>02</b></div>
+          <div class="t glitch"><a href="https://github.com/24f2006988/shark-tank-simulator">SHARK TANK SIMULATOR</a></div>
+          <div class="jp">四人の投資家</div>
+        </div>
+        <div class="meta">PROMPTWARS 2026<br><span class="flag" style="color:var(--red)">★ 1ST PLACE</span> · OCT 2026</div>
+      </div>
+      <div class="body">
+        <p class="tagline">AI investor panel for pitch practice</p>
+        <div class="readouts">
+          <div class="readout"><div class="v">8 hrs</div><div class="k">idea → Cloud Run</div></div>
+          <div class="readout"><div class="v">201</div><div class="k">tests</div></div>
+          <div class="readout"><div class="v">96%</div><div class="k">coverage</div></div>
+          <div class="readout"><div class="v">~3 s</div><div class="k">per turn, live</div></div>
+        </div>
+        <ul>
+          <li><b>Built</b> a multi-turn pitch simulator with four AI investors who follow up on vague answers, walk out, make negotiable offers and rewrite your pitch in a debrief.</li>
+          <li><b>Kept the game rules in code, not the model:</b> one Gemini (Vertex AI) call per turn returns Zod-validated JSON, and a model fallback chain ends in scripted content, so no session dead-ends.</li>
+          <li><b>Hardened</b> with prompt-injection defences, rate limiting and keyless IAM auth, all gated in CI.</li>
+        </ul>
+        <div class="chips"><span class="chip">Next.js 16</span><span class="chip">React 19</span><span class="chip">TypeScript</span><span class="chip">Tailwind</span><span class="chip">Zod</span><span class="chip">Gemini · Vertex AI</span><span class="chip">Cloud Run</span><span class="chip">Secret Manager</span><span class="chip">Vitest</span><span class="chip">Docker</span></div>
+      </div>
+    </article>
+
+    <article class="panel episode reveal">
+      <div class="card">
+        <div>
+          <div class="ep">EPISODE:<b>03</b></div>
+          <div class="t glitch"><a href="https://github.com/24f2006988/sumigaki">SUMIGAKI</a></div>
+          <div class="jp">墨書き</div>
+        </div>
+        <div class="meta">SELF PROJECT · OPEN SOURCE<br><span class="flag">● 2026</span></div>
+      </div>
+      <div class="body">
+        <p class="tagline">Open-source math &amp; code notebook with on-demand AI</p>
+        <div class="readouts">
+          <div class="readout"><div class="v">4</div><div class="k">AI providers · 1 SSE API</div></div>
+          <div class="readout"><div class="v">1 → 1</div><div class="k">paragraph edit → diff</div></div>
+          <div class="readout"><div class="v">.md</div><div class="k">Obsidian-compatible</div></div>
+        </div>
+        <ul>
+          <li><b>Built</b> a browser notebook with LaTeX math, sandboxed Python (Pyodide) blocks, graphing and stylus sketching. The AI answers inline only when asked, and notes stay plain Markdown.</li>
+          <li><b>Wrote a lossless Markdown layer</b> where a one-paragraph edit produces a one-paragraph diff, with atomic saves, plus one streaming interface over four AI providers, local models included.</li>
+        </ul>
+        <div class="chips"><span class="chip">TypeScript</span><span class="chip">Node.js</span><span class="chip">Vite</span><span class="chip">CodeMirror 6</span><span class="chip">MathLive</span><span class="chip">Pyodide</span><span class="chip">SSE</span><span class="chip">Docker</span></div>
+      </div>
+    </article>
+
+    <article class="panel episode reveal">
+      <div class="card">
+        <div>
+          <div class="ep">EPISODE:<b>04</b></div>
+          <div class="t glitch"><a href="https://github.com/24f2006988/fjordproof">FJORD&shy;PROOF</a></div>
+          <div class="jp">証拠を示せ</div>
+        </div>
+        <div class="meta">SIGNALPOST CHALLENGE<br><span class="flag">● OCT 2026</span></div>
+      </div>
+      <div class="body">
+        <p class="tagline">Evidence-backed company research agent</p>
+        <div class="readouts">
+          <div class="readout"><div class="v">$0</div><div class="k">per run · no paid API</div></div>
+          <div class="readout"><div class="v">106</div><div class="k">tests</div></div>
+        </div>
+        <ul>
+          <li><b>Extended</b> a Norwegian company-profiling agent with website discovery that publishes a site <b>only on hard proof of the exact entity</b>: its organisation number or registered address on the site's own pages.</li>
+        </ul>
+        <div class="chips"><span class="chip">Python</span><span class="chip">Web crawling</span><span class="chip">pytest</span></div>
+      </div>
+    </article>
+  </section>
+
+  <div class="stripe red"></div>
+
+  <!-- ================= SKILLS ================= -->
+  <section id="magi">
+    <div class="sec-head reveal">
+      <div class="num">03</div>
+      <h2 class="glitch">MAGI SYSTEM</h2>
+      <div class="sub"><span class="label">Skills</span><span class="jp">技能構成</span></div>
+    </div>
+
+    <div class="magi reveal">
+      <div class="unit">
+        <div class="n">MELCHIOR<small>· ML</small></div><div class="v">承認</div>
+        <ul><li>PyTorch</li><li>Scikit-learn</li><li>YOLO training</li><li>TensorRT FP16</li><li>OpenCV</li><li>CNNs</li></ul>
+      </div>
+      <div class="unit">
+        <div class="n">BALTHASAR<small>· BACKEND</small></div><div class="v">承認</div>
+        <ul><li>FastAPI</li><li>Flask</li><li>Next.js</li><li>Node.js</li><li>WebSocket / WebRTC</li><li>Docker</li></ul>
+      </div>
+      <div class="unit">
+        <div class="n">CASPER<small>· RETRIEVAL</small></div><div class="v">承認</div>
+        <ul><li>RAG</li><li>FAISS</li><li>BM25 + dense</li><li>Vertex AI</li><li>Ollama</li><li>hit@k · MRR</li></ul>
+      </div>
+    </div>
+    <div class="magi-verdict">■ 3 / 3 UNITS IN AGREEMENT — DEPLOYMENT APPROVED ■</div>
+
+    <div class="modules">
+      <div class="panel module reveal"><h4>Languages <span>LNG-01</span></h4><p>Python, TypeScript, C++, Java, JavaScript, SQL, HTML, CSS</p></div>
+      <div class="panel module reveal"><h4>Backend &amp; APIs <span>API-02</span></h4><p>FastAPI, Flask, Next.js, Node.js, Zod, Pydantic, Uvicorn, REST design, WebSocket &amp; WebRTC streaming, async, session auth &amp; RBAC</p></div>
+      <div class="panel module reveal"><h4>Machine Learning <span>ML-03</span></h4><p>Scikit-learn pipelines, cross-validation, linear &amp; logistic regression, random forest, gradient boosting, isolation forest, K-Means, PCA; F1, ROC-AUC, MAE, MSE, R²</p></div>
+      <div class="panel module reveal"><h4>Retrieval &amp; LLM <span>LLM-04</span></h4><p>RAG pipelines, dense embeddings, BM25, hybrid score fusion, FAISS, chunking, structured LLM output (Gemini, Vertex AI), prompt-injection defence, sentence-transformers</p></div>
+      <div class="panel module reveal"><h4>Deep Learning <span>DL-05</span></h4><p>PyTorch, TorchVision, custom Dataset &amp; DataLoader, Ultralytics YOLO fine-tuning, TensorRT export, mAP and size-stratified recall</p></div>
+      <div class="panel module reveal"><h4>Data &amp; Tooling <span>OPS-06</span></h4><p>PostgreSQL, SQLite, SQLAlchemy, Pandas, NumPy, ETL, feature engineering; Git, Linux, pytest, GitHub Actions, Ruff, GCP, Power BI, Hugging Face Spaces</p></div>
+    </div>
+  </section>
+
+  <!-- ================= EDUCATION ================= -->
+  <section id="training">
+    <div class="sec-head reveal">
+      <div class="num">04</div>
+      <h2 class="glitch">TRAINING LOG</h2>
+      <div class="sub"><span class="label">Education &amp; Certifications</span><span class="jp">訓練記録</span></div>
+    </div>
+
+    <div class="edu">
+      <div class="panel reveal">
+        <div class="yr">2024 – 2028 · PUDUCHERRY</div>
+        <h4>Pondicherry University</h4>
+        <div class="deg">B.Tech in Computer Science &amp; Engineering</div>
+        <div class="gauge"><div class="bar"><i data-w="83.3"></i></div><div class="lab"><span>CGPA</span><b>8.33 / 10</b></div></div>
+      </div>
+      <div class="panel reveal">
+        <div class="yr">2024 – PRESENT · ONLINE DEGREE</div>
+        <h4>IIT Madras</h4>
+        <div class="deg">BS in Data Science and Applications — Diploma Level</div>
+        <div class="gauge"><div class="bar"><i data-w="82.5"></i></div><div class="lab"><span>CGPA</span><b>8.25 / 10</b></div></div>
+      </div>
+    </div>
+
+    <div class="panel certs reveal">
+      <div class="cert"><div class="who">IBM · COURSERA</div><div><a href="https://coursera.org/share/7452333decb22f359557335d4036ea99">IBM AI Engineering Professional Certificate</a> <span class="d">— 13 courses, 2026. ML with Python; deep learning with Keras, TensorFlow &amp; PyTorch; generative AI &amp; LLMs (transformers, fine-tuning, RAG, LangChain); capstone.</span></div></div>
+      <div class="cert"><div class="who">IIT MADRAS</div><div class="d">Mathematical Foundations of ML · Deploying ML Apps with GCP · Interactive Dashboards with Power BI · Git &amp; GitHub Hands-on</div></div>
+      <div class="cert"><div class="who">COURSERA · KAGGLE</div><div class="d">Introduction to Data Analytics · Introduction to Software Engineering · Kaggle Intro to ML · Pandas</div></div>
+    </div>
+  </section>
+
+  <div class="stripe"></div>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact" class="contact">
+    <div class="label reveal">05 — Establish contact</div>
+    <div class="call glitch reveal">LET'S <span>SYNC</span></div>
+    <div class="jp reveal">通信回線を開け</div>
+    <div class="lines reveal">
+      <a href="mailto:hrisitroy4@gmail.com"><small>EMAIL</small><span>hrisitroy4@gmail.com</span></a>
+      <a href="https://www.linkedin.com/in/hrisit-roy-93aa56413/"><small>LINKEDIN</small><span>hrisit-roy</span></a>
+      <a href="https://github.com/24f2006988"><small>GITHUB</small><span>24f2006988</span></a>
+      <a href="https://leetcode.com/u/xalphanos/"><small>LEETCODE</small><span>xalphanos</span></a>
+      <a href="resume.html"><small>DOSSIER</small><span>Full resume ▶</span></a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span><b>©</b> <span id="yr">2026</span> HRISIT ROY</span>
+  <span>PUDUCHERRY · INDIA · <b>●</b> ALL SYSTEMS NOMINAL</span>
+</footer>
+
+<script>
+  // boot sequence
+  (function () {
+    const boot = document.getElementById('boot');
+    const log = document.getElementById('bootlog');
+    if (sessionStorage.getItem('booted') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      boot.classList.add('done'); return;
+    }
+    const lines = [
+      ['INITIALIZING PILOT PROFILE ........', ' OK'],
+      ['LOADING NEURAL WEIGHTS ............', ' OK'],
+      ['TENSORRT ENGINE · FP16 ............', ' OK'],
+      ['RETRIEVAL INDEX ...................', ' OK'],
+      ['MAGI CONSENSUS ....................', ' 3/3'],
+      ['SYNCHRONIZATION ...................', ' STABLE'],
+    ];
+    let i = 0;
+    const t = setInterval(() => {
+      if (i >= lines.length) { clearInterval(t); return; }
+      log.innerHTML += lines[i][0] + '<span class="ok">' + lines[i][1] + '</span>\n';
+      i++;
+    }, 210);
+    const end = () => { boot.classList.add('done'); sessionStorage.setItem('booted', 1); };
+    setTimeout(end, 2600);
+    boot.addEventListener('click', end);
+    addEventListener('keydown', end, { once: true });
+  })();
+
+  // clock (IST)
+  const clock = document.getElementById('clock');
+  const tick = () => {
+    clock.textContent = 'IST ' + new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata', hour12: false });
+  };
+  tick(); setInterval(tick, 1000);
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // reveal on scroll + gauges
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      e.target.querySelectorAll('.bar i').forEach((b) => (b.style.width = b.dataset.w + '%'));
+      io.unobserve(e.target);
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+</script>
 </body>
 </html>
